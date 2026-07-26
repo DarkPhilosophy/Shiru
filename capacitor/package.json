@@ -4,25 +4,27 @@
   "private": true,
   "scripts": {
     "build:native": "cd public/nodejs/ && npm install && docker build -t android-build:latest . && docker run -v ${PWD}:/app/ android-build:latest /bin/bash /app/setup-deps.sh",
-    "build:native-win": "cd public\\nodejs && for %I in (.) do docker run -v %~fI:/app/ -it android-build:latest /bin/bash /app/setup-deps-win.sh",
-    "build:app": "cross-env NODE_ENV=production run-s build:web build:native",
-    "build:web": "webpack build",
-    "build:assets": "capacitor-assets generate --iconBackgroundColor #EBEBEB --iconBackgroundColorDark #EBEBEB --splashBackgroundColor #EBEBEB --splashBackgroundColorDark #EBEBEB --android",
+    "build:native-win": "cd public/nodejs && docker run -v \"$PWD\":/app/ -it android-build:latest /bin/bash /app/setup-deps-win.sh",
+    "build:app": "nub exec cross-env NODE_ENV=production nub run build:web && nub exec cross-env NODE_ENV=production nub run build:native",
+    "build:web": "nub exec webpack build",
+    "build:assets": "nub exec capacitor-assets generate --iconBackgroundColor #EBEBEB --iconBackgroundColorDark #EBEBEB --splashBackgroundColor #EBEBEB --splashBackgroundColorDark #EBEBEB --android",
     "dev:adb-port": "adb reverse tcp:5001 tcp:5001",
-    "dev:ios": "run-p dev:start cap-run:ios",
-    "dev:android": "cap run android",
-    "dev:android-port": "run-s dev:android dev:adb-port",
-    "dev:preview": "vite preview",
-    "dev:start": "run-p dev:webpack dev:android-port",
-    "dev:webpack": "webpack serve",
-    "test:e2e": "cross-env NODE_ENV=production run-s build:web dev:android"
+    "cap-run:ios": "nub exec cap run ios",
+    "dev:ios": "nub run \"/^(dev:start|cap-run:ios)$/\"",
+    "dev:android": "nub exec cap run android",
+    "dev:android-port": "nub run dev:android && nub run dev:adb-port",
+    "dev:preview": "nub exec vite preview",
+    "dev:start": "nub exec webpack build && nub run \"/^(dev:webpack|dev:android-port)$/\"",
+    "dev:webpack": "nub exec webpack serve",
+    "test:e2e": "nub exec cross-env NODE_ENV=production nub run build:web && nub exec cross-env NODE_ENV=production nub run dev:android"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.3.1",
     "cordova-res": "^0.15.4",
+    "copy-webpack-plugin": "^14.0.0",
     "nodejs-mobile-gyp": "^0.4.0",
-    "npm-run-all": "^4.1.5"
+    "semver": "^7.7.4"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.1",
@@ -49,6 +51,8 @@
     "cordova-plugin-secure-logger": "^1.4.17",
     "es6-promise-plugin": "^4.2.2",
     "fake-indexeddb": "^6.2.5",
+    "svelte-sonner": "^0.3.28",
+    "yaml": "^1.10.3",
     "fsctl": "^2.0.0"
   }
 }

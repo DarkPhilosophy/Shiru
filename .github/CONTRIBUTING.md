@@ -67,7 +67,7 @@ Want to contribute code? Great! Here's how:
 
 ### 📋 Prerequisites
 
-- **PNPM** (or any package manager)
+- **Nub**
 - **Node.js 22.21.1**
 - **Visual Studio 2022** (if on Windows)
 - **Docker** (with WSL if on Windows)
@@ -91,17 +91,17 @@ cd electron
 
 3. Install dependencies:
 ```bash
-pnpm install --frozen-lockfile
+nub install --frozen-lockfile
 ```
 
 4. Start development mode:
 ```bash
-npm run start
+nub run start
 ```
 
 5. Build for release:
 ```bash
-npm run build
+nub run build
 ```
 
 #### 📱 Android
@@ -119,42 +119,42 @@ cd capacitor
 
 3. Install dependencies:
 ```bash
-pnpm install --frozen-lockfile
+nub install --frozen-lockfile
 ```
 
 4. Check for missing dependencies:
 ```bash
-pnpm exec cap doctor
+nub exec cap doctor
 ```
 
 5. **First time only** - Build native code:
     - Windows:
       ```bash
-      pnpm build:native-win
+      nub run build:native-win
       ```
     - Linux:
       ```bash
-      pnpm build:native
+      nub run build:native
       ```
 
 6. **(Optional)** Generate assets:
 ```bash
-pnpm build:assets
+nub run build:assets
 ```
 
 7. Open the Android project in Android Studio:
 ```bash
-pnpm exec cap open android
+nub exec cap open android
 ```
 
 8. Connect your device with ADB and start development:
 ```bash
-pnpm dev:start
+nub run dev:start
 ```
 
 9. Build the app for release (APK will not be [signed](https://github.com/NoCrypt/sign-android)):
 ```bash
-pnpm build:app
+nub run build:app
 ```
 
 ### 📝 Platform-Specific Notes

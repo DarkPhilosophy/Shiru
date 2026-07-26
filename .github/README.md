@@ -178,75 +178,141 @@ winget install shiru
 
 Credit to [NoCrypt](https://github.com/NoCrypt) for doing the legwork on this.
 
-### 📋 Requirements:
-- PNPM (or any package manager)
-- NodeJS 22.21.1
-- Visual Studio 2022 (if on Windows)
-- Docker (with WSL on Windows)
-- ADB & Android Studio (SDK 34)
-- Java 21 (JDK)
+### 📋 Requirements
 
-###  💻 Building for PC (Electron):
-1. Navigate to the Electron directory:
-   ```bash
-   cd electron
-   ```
-2. Install dependencies:
-   ```bash
-   pnpm install
-   ```
-3. Start development:
-   ```bash
-   pnpm start
-   ```
-4. Build for release:
-   ```bash
-   pnpm build
-   ```
+- [Nub](https://github.com/nubjs/nub) 0.6 or newer
+- Node.js 22.21.1
+- Visual Studio 2022 (Windows desktop builds only)
+- Docker with WSL (Android native dependency builds on Windows)
+- Android Studio with Android SDK 34 and ADB (Android builds only)
+- Java 21 JDK (Android builds only)
+
+Nub is the supported package manager for this repository. The workspace definition,
+dependency overrides, trusted build scripts, and package patches are declared in the
+root `package.json`; `nub.lock` is the source of truth for reproducible installs.
+
+### 📦 Install the workspace
+
+Clone the repository and install all workspace dependencies from its root:
+
+```bash
+git clone https://github.com/DarkPhilosophy/Shiru.git
+cd Shiru
+nub install --frozen-lockfile
+```
+
+Use `--frozen-lockfile` for normal development and CI. When intentionally changing
+dependencies, update the manifest and run `nub install` to refresh `nub.lock`.
+
+### 💻 Desktop development (Electron)
+
+Start the Electron development build:
+
+```bash
+cd electron
+nub run start
+```
+
+This performs an initial Webpack build, starts the development server at
+`http://localhost:5000`, and launches Electron with file watching enabled.
+
+Create a desktop release build:
+
+```bash
+nub run build
+```
+
+### 📱 Android development (Capacitor)
+
+Configure the Android SDK and Java 21 before running Capacitor. The paths below are
+the usual Linux defaults; adjust them for your installation:
+
+```bash
+export ANDROID_HOME="$HOME/Android/Sdk"
+export JAVA_HOME="/path/to/jdk-21"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
+```
+
+Check the local Android toolchain:
+
+```bash
+cd capacitor
+nub exec cap doctor
+```
+
+Build the bundled native Node.js dependencies once, or whenever they change:
+
+```bash
+# Linux
+nub run build:native
+
+# Windows
+nub run build:native-win
+```
+
+Docker is required for these native dependency builds.
+
+Connect a physical device or emulator, confirm that ADB sees it, and start the
+development application:
+
+```bash
+adb devices -l
+nub run dev:start
+```
+
+`dev:start` first creates a complete Webpack build, then starts the Webpack watcher
+and the Capacitor deployment in parallel. After deployment it also configures
+`adb reverse tcp:5001 tcp:5001`, allowing the Android WebView to reach the local
+development server.
+
+#### Running with Waydroid
+
+Start the Waydroid UI so its container remains active, find its IP address, and
+connect it to ADB:
+
+```bash
+waydroid show-full-ui
+waydroid status
+adb connect <WAYDROID_IP>:5555
+adb devices -l
+
+cd capacitor
+nub run dev:start
+```
+
+If Capacitor reports `No devices found`, reconnect the Waydroid address shown by
+`waydroid status`. If the Android WebView reports `ERR_CONNECTION_REFUSED`, verify
+that the Webpack server is listening on port `5001` and reapply the tunnel:
+
+```bash
+adb reverse tcp:5001 tcp:5001
+```
+
+Generate Android launcher assets when needed:
+
+```bash
+nub run build:assets
+```
+
+Open the native project in Android Studio:
+
+```bash
+nub exec cap open android
+```
+
+Create an unsigned Android release build:
+
+```bash
+nub run build:app
+nub exec cap sync android
+cd android
+./gradlew assembleRelease
+```
+
+The resulting APK under `android/app/build/outputs/apk/release/` is not
+[signed](https://github.com/NoCrypt/sign-android).
 
 ---
-
-### 📱 Building for Android (Capacitor):
-1. Navigate to the Capacitor directory:
-   ```bash
-   cd capacitor
-   ```
-2. Install dependencies:
-   ```bash
-   pnpm install
-   ```
-3. Run the doctor to check for missing dependencies:
-   ```bash
-   pnpm exec cap doctor
-   ```
-4. (First time only) Build native code:
-   - Windows:
-     ```bash
-     pnpm build:native-win
-     ```
-   - Linux:
-     ```bash
-     pnpm build:native
-     ```
-5. (Optional) Generate assets:
-   ```bash
-   pnpm build:assets
-   ```
-6. Open the Android project:
-   ```bash
-   pnpm exec cap open android
-   ```
-7. Connect your device with ADB and start development:
-   ```bash
-   pnpm dev:start
-   ```
-8. Build the app for release (APK will not be [signed](https://github.com/NoCrypt/sign-android)):
-   ```bash
-   pnpm build:app
-   ```
-
----
-
 ## 📜 License
 
 This project follows the [GPLv3 License](../LICENSE).

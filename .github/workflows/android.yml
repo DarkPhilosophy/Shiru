@@ -20,16 +20,12 @@ jobs:
         with:
           fetch-tags: true
 
-      - name: Setup PNPM
-        uses: pnpm/action-setup@v4
+      - name: Setup Nub
+        uses: nubjs/setup-nub@v0
         with:
-          version: 10.32.1
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
+          nub-version: '0.6.0'
           node-version: '22.21.1'
-          cache: 'pnpm'
+          working-directory: ./capacitor
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -39,10 +35,10 @@ jobs:
           check-latest: true
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: nub install --frozen-lockfile
 
       - name: Install node-pre-gyp
-        run: pnpm install -g node-pre-gyp
+        run: nub add -g node-pre-gyp
 
       - name: Remove Cached Build
         run: rm -rf ./build && mkdir ./build
@@ -53,10 +49,10 @@ jobs:
           echo "Forcefully removed developer mode"
 
       - name: Build Native + Web
-        run: pnpm run build:app
+        run: nub run build:app
 
       - name: Sync 
-        run: pnpm exec cap sync android
+        run: nub exec cap sync android
 
       - uses: actions/cache@v5
         with:
